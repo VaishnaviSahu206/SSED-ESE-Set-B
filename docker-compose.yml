@@ -1,0 +1,73 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: food-mysql
+    environment:
+      MYSQL_DATABASE: food
+      MYSQL_USER: food
+      MYSQL_PASSWORD: foodpass123
+      MYSQL_ROOT_PASSWORD: rootpass123
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - food-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpass123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: food-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/food
+      SPRING_DATASOURCE_USERNAME: food
+      SPRING_DATASOURCE_PASSWORD: foodpass123
+      MANAGEMENT_METRICS_DISTRIBUTION_PERCENTILESHISTOGRAM_HTTP_SERVER_REQUESTS: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - food-network
+
+  frontend:
+    build: ./frontend
+    container_name: food-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - food-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: food-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - backend
+    networks:
+      - food-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: food-grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - food-network
+
+volumes:
+  mysql_data:
+
+networks:
+  food-network:
+    driver: bridge
