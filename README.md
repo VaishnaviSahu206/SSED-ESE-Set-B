@@ -217,3 +217,23 @@ Create one Grafana alert rule:
 5. HPA is not required in this Set B paper.
 6. Use the cluster's default StorageClass for PVC provisioning where available. If dynamic provisioning is unavailable, assess the PVC manifest and documented storage limitation fairly.
 7. Award marks for working, verifiable configurations rather than the mere presence of YAML files.
+
+## Implementation Summary
+
+### Docker Deployment
+- Containerized frontend and backend using Docker.
+- Used Docker Compose to run MySQL, backend, frontend, Prometheus and Grafana.
+- Verified application functionality.
+
+### Monitoring
+- Configured Prometheus to scrape Spring Boot metrics.
+- Created Grafana dashboard for request rate, p95 latency and 5xx error rate.
+- Created High API Response Time alert rule.
+
+### Kubernetes Deployment
+- Enabled Kubernetes using Docker Desktop.
+- Deployed MySQL, backend and frontend in the food-app namespace.
+- Verified all three pods were Running (1/1).
+- Exposed frontend using NodePort 30080.
+- Tested frontend using port forwarding at localhost:8081.
+  
